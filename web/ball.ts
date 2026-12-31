@@ -60,6 +60,7 @@ export class Ball {
         </div>
         <div class="jb-stage" tabindex="0" role="listbox" aria-label="${tr('MediaSphere: Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen','MediaSphere: arrow keys to move, Enter for details, Escape for settings')}"></div>`;
         this.stage = root.querySelector('.jb-stage')!;
+        root.classList.toggle('jb-curved', !!state.planet);
         vignette(this.stage);
         // Measure the client's portrait layout in its normal library context.
         // The probe has no poster URL, so measuring never downloads a hidden poster.
@@ -92,6 +93,7 @@ export class Ball {
         const sphere=root.querySelector('.jb-sphere')!;
         this.listen(sphere,'click',()=>{
             state.planet=state.planet ? 0 : 100;
+            root.classList.toggle('jb-curved', !!state.planet);
             sphere.setAttribute('aria-checked',String(!!state.planet));
             try { localStorage.setItem('mediasphere-curve',String(state.planet)); } catch {}
             this.wake();

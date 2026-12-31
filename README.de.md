@@ -4,16 +4,16 @@
 
 Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr ein? Wähle **Posterfarbe** und ziehe die Wand zu den blauen Motiven. Oder starte mit **Genre**, wenn du nach einem Film suchst, der zu deinem letzten Fund passt.
 
-| Jellyfin-Standardansicht (0.6.1) | Mit Custom CSS (0.6.1) |
+| Jellyfin-Standardansicht (0.8.1) | Mit Custom CSS (0.8.1) |
 |:---:|:---:|
-| [![MediaSphere · Jellyfin-Standardansicht](docs/preview.jpg)](docs/preview.jpg) | [![MediaSphere · Mit Custom CSS](docs/preview-custom.png)](docs/preview-custom.png) |
+| [![MediaSphere · Jellyfin-Standardansicht](docs/preview-de.jpg)](docs/preview-de.jpg) | [![MediaSphere · Mit Custom CSS](docs/preview-de-custom.png)](docs/preview-de-custom.png) |
 
 ## Die Bibliothek erkunden
 
 Öffne **MediaSphere** bei den Favoriten oder im Seitenmenü. Die Wand startet an einer zufälligen Stelle. Filme und einzelne Staffeln stehen nebeneinander, und du kannst dich in jede Richtung bewegen, ohne umzublättern.
 
 - **Thema:** Wähle Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Kategorien / Tags oder Posterfarbe. Jedes Thema ordnet dieselbe Sammlung anders an. Auch Titel mit fehlenden Angaben bleiben dabei.
-- **Ansicht:** Die Wand startet mit **Posterfarbe**. **Sphere** unten links schaltet zwischen flachen und gewölbten Postern um. Der Browser merkt sich die Einstellung.
+- **Ansicht:** Die Wand startet mit **Posterfarbe**. **Sphere** unten links schaltet zwischen flachen und gewölbten Postern um. Bei ausgeschaltetem Sphere verschwindet auch die Vignette. Der Browser merkt sich die Einstellung.
 - **Family:** Blendet erkennbare Altersfreigaben ab 16 aus. Unbekannte oder fehlende Angaben bleiben sichtbar. Der Filter ersetzt keine Jugendschutzeinstellungen.
 - **Ecken:** Oben links steht die Anzahl, oben rechts wählst du das Thema. Unten rechts siehst du Kategorie und Titel. Ohne WebGL 2 bleiben die Poster bei aktiver Wölbung schräg mit geraden Kanten.
 - **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle.

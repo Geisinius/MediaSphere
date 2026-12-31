@@ -14,6 +14,8 @@
     align-items:center; gap:.65em; padding:clamp(.75em,1.65vw,1.6em);
     box-sizing:border-box; padding-bottom:max(.65em,env(safe-area-inset-bottom));
     color:#fff; text-shadow:0 1px 4px #000;
+}
+#jellyball.jb-curved .jb-toolbar {
     background:
         radial-gradient(ellipse 20em 6em at top left,#000b,transparent),
         radial-gradient(ellipse 19em 6em at top right,#000b,transparent),
@@ -92,6 +94,7 @@
 #jellyball .jb-message { padding: 2em; }
 #jellyball .jb-stage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 #jellyball .jb-stage .jb-fog { z-index: 3; }
+#jellyball:not(.jb-curved) .jb-stage .jb-fog { display:none; }
 #jellyball .jb-stage canvas[hidden] { display:none !important; }
 #jellyball .jb-surface .cardImageIcon { display:none !important; }
 #jellyball .jb-surface .cardScalable, #jellyball .jb-surface .cardImageContainer,
