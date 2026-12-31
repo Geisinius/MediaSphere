@@ -1,0 +1,58 @@
+/* Only JellyBall geometry and controls. Cards inherit Jellyfin's theme and Custom CSS. */
+#jellyball {
+    position: fixed; top: 4em; right: 0; bottom: 0; left: 0; z-index: 99;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.jb-active .mainAnimatedPages, .jb-active .skinBody .homePage,
+.jb-active .skinBody .homePage * { visibility: hidden !important; }
+#jellyball .jb-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .65em 1em;
+    padding: .5em 2%; flex: 0 0 auto;
+}
+#jellyball h2 { margin: 0 .4em 0 0; font-size: 1.2em; }
+#jellyball h2 { display: flex; align-items: center; gap: .35em; }
+#jellyball .jb-loading { pointer-events: none; }
+[data-jb-menu] .material-icons { margin-inline-end: .3em; }
+.headerTabs .jb-tv { margin: 0; padding: .8em 1.5em; vertical-align: middle; }
+.jb-tv .material-icons { vertical-align: middle; }
+[data-jb-menu][aria-current="page"]:not(:focus), a[data-jb-menu][aria-current="page"] {
+    color: var(--jf-palette-primary-main, var(--mui-palette-primary-main, #00a4dc)) !important;
+}
+.jb-active .headerTabs .emby-tab-button-active:not(:focus) { color: inherit; }
+#jellyball label { display: flex; align-items: center; gap: .4em; font-size: .9em; }
+#jellyball select { width: auto; max-width: 13em; margin: 0; }
+#jellyball input[type=range] { width: 7em; accent-color: var(--jf-palette-primary-main, auto); }
+#jellyball button { cursor: pointer; }
+#jellyball .jb-stage {
+    flex: 1 1 auto; min-height: 100px; position: relative; overflow: hidden;
+    touch-action: none; user-select: none; cursor: grab; outline: none;
+    isolation: isolate;
+}
+#jellyball .jb-dragging { cursor: grabbing; }
+#jellyball .jb-probe {
+    position: absolute; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none;
+}
+#jellyball .jb-slot {
+    position: absolute; left: 50%; top: 50%; margin: 0; padding: 0;
+    transform-origin: 0 0; box-sizing: border-box; display: block;
+}
+#jellyball .jb-slot:hover, #jellyball .jb-slot:focus-within { z-index: 1; }
+#jellyball .jb-slot > .jb-card { width: 100% !important; max-width: none; min-width: 0; box-sizing: border-box; }
+.jb-fallback .cardScalable { position: relative; }
+.jb-fallback .cardPadder-portrait { padding-bottom: 150%; }
+.jb-fallback .cardImageContainer {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-position: center; background-size: cover;
+}
+.jb-fallback .cardText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.jb-selected .cardScalable { outline: 2px solid var(--jf-palette-primary-main, currentColor); outline-offset: 2px; }
+#jellyball .jb-bottom {
+    display: flex; justify-content: space-between; gap: 1em; padding: .6em 2%;
+    font-size: .8em; min-height: 1.2em;
+}
+#jellyball .jb-selection { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#jellyball .jb-message { padding: 2em; }
+@media (max-width: 700px) {
+    #jellyball .jb-toolbar { gap: .4em; font-size: .85em; }
+    #jellyball .jb-bottom { flex-direction: column; gap: .2em; }
+}
