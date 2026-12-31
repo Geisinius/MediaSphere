@@ -19,6 +19,7 @@ export const themes: Record<Theme, string> = {
 
 export interface Entry {
     item: Item;
+    category?: string;
     year?: number;
     posterId?: string;
     posterTag?: string;

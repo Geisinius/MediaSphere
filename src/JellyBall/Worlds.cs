@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.RegularExpressions;
 using Jellyfin.Data.Enums;
 using Jellyfin.Database.Implementations.Entities;
 using MediaBrowser.Controller.Dto;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace JellyBall;
 
-internal sealed record World(Guid Revision, int Week, long Change, int Stride, Dictionary<string, Guid[]> Maps);
+internal sealed record World(Guid Revision, int Week, long Change, int Stride, Dictionary<string, Placed[]> Maps);
 
 public sealed class Worlds(ILibraryManager library, IUserManager users, ILogger<Worlds> logger) : BackgroundService
 {
@@ -22,6 +23,16 @@ public sealed class Worlds(ILibraryManager library, IUserManager users, ILogger<
     private readonly SemaphoreSlim _builder = new(1);
     private long _change;
     internal static int Week(DateTime utc) => DateOnly.FromDateTime(utc).DayNumber / 7;
+
+    // A library view, not an access restriction. Unknown ratings stay visible.
+    internal static bool Mature(string? rating)
+    {
+        if (string.IsNullOrWhiteSpace(rating)) return false;
+        var text = rating.ToUpperInvariant().Replace('–', '-').Replace('‑', '-');
+        if (Regex.IsMatch(text, @"(?<!\d)(?:1[6-9]|2[01])(?!\d)")) return true;
+        return Regex.IsMatch(text, @"(?<![A-Z0-9])(?:TV[ -]?MA|X{1,3}|R|KEINE JUGENDFREIGABE|KJ|ADULTS ONLY)(?![A-Z0-9])")
+            && !Regex.IsMatch(text, @"\bR[ -]?1[0-5]\b");
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -49,7 +60,7 @@ public sealed class Worlds(ILibraryManager library, IUserManager users, ILogger<
                     }
                     catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                     {
-                        logger.LogError(ex, "JellyBall: Aktualisierung fehlgeschlagen, bisherige Belegung bleibt erhalten.");
+                        logger.LogError(ex, "MediaSphere: Aktualisierung fehlgeschlagen, bisherige Belegung bleibt erhalten.");
                     }
                 }
             }
@@ -85,6 +96,11 @@ public sealed class Worlds(ILibraryManager library, IUserManager users, ILogger<
             int stride = Placement.Stride(titles.Length);
             var slots = Placement.Slots(titles.Length, stride);
             var maps = Placement.Themes.ToDictionary(theme => theme, theme => Placement.Arrange(titles, slots, theme, week));
+            var family = titles.Where(t => !Mature(t.Rating)).ToArray();
+            var familySlots = Placement.Slots(family.Length, Placement.Stride(family.Length));
+            foreach (var theme in Placement.Themes)
+                maps["family:" + theme] = family.Length == titles.Length ? maps[theme] :
+                    Placement.Arrange(family, familySlots, theme, week);
             if (old?.Current.Week == week && maps.All(p => p.Value.SequenceEqual(old.Current.Maps[p.Key])))
             {
                 var unchanged = old.Current with { Change = change };
@@ -93,7 +109,7 @@ public sealed class Worlds(ILibraryManager library, IUserManager users, ILogger<
             }
             var world = new World(Guid.NewGuid(), week, change, stride, maps);
             _worlds[user.Id] = new(world, old?.Current);
-            logger.LogInformation("JellyBall: {Count} Plätze für sechs Themen in {Time} ms vorbereitet.", titles.Length, watch.ElapsedMilliseconds);
+            logger.LogInformation("MediaSphere: {Count} Plätze für sechs Themen in {Time} ms vorbereitet.", titles.Length, watch.ElapsedMilliseconds);
             return world;
         }
         finally { _builder.Release(); }
@@ -143,22 +159,22 @@ public sealed class WorldController(Worlds worlds, IUserManager users, ILibraryM
 {
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery] string theme, [FromQuery] Guid? revision,
-        [FromQuery] string? slots, CancellationToken token)
+        [FromQuery] string? slots, CancellationToken token, [FromQuery] bool family = false)
     {
         if (!Guid.TryParse(User.FindFirst("Jellyfin-UserId")?.Value, out var id) || id == Guid.Empty
             || users.GetUserById(id) is not { } user) return Unauthorized();
         if (!Placement.Themes.Contains(theme)) return BadRequest();
         var world = await worlds.Get(user, revision, token);
         if (world == null) return Ok(new { Expired = true });
-        var map = world.Maps[theme];
-        if (slots == null) return Ok(new { world.Revision, world.Stride, Count = map.Length });
+        var map = world.Maps[family ? "family:" + theme : theme];
+        if (slots == null) return Ok(new { world.Revision, Stride = Placement.Stride(map.Length), Count = map.Length });
         var requested = slots.Split(',');
         if (requested.Length > 100 || revision == null) return BadRequest();
         var positions = new Dictionary<Guid, int>();
         foreach (var s in requested)
         {
             if (!int.TryParse(s, out int pos) || pos < 0 || pos >= map.Length) return BadRequest();
-            positions[map[pos]] = pos;
+            positions[map[pos].Id] = pos;
         }
         // Always query as the current user, even for an older, pinned placement.
         var options = new DtoOptions(false) { ImageTypes = [ImageType.Primary], ImageTypeLimit = 1 };
@@ -169,6 +185,6 @@ public sealed class WorldController(Worlds worlds, IUserManager users, ILibraryM
         });
         var cards = dto.GetBaseItemDtos(items, options, user);
         return Ok(new { Items = cards.Where(c => positions.ContainsKey(c.Id))
-            .Select(c => new { Slot = positions[c.Id], Item = c }) });
+            .Select(c => new { Slot = positions[c.Id], map[positions[c.Id]].Category, Item = c }) });
     }
 }

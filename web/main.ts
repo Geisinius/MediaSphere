@@ -13,6 +13,8 @@ function start() {
     let root: HTMLElement | undefined, ball: Ball | undefined, controller: AbortController | undefined;
     let cache: { world: World; state: BallState } | undefined;
     let opening = false, returning = false;
+    let family = false;
+    let nextState: BallState | undefined;
     const images = new Map<string, string>();
     const clearImages = () => {
         for (const url of images.values()) URL.revokeObjectURL(url);
@@ -35,6 +37,7 @@ function start() {
         const api = window.ApiClient;
         const owner = api?.getCurrentUserId() ? identity(api) : '';
         if (owner !== lastOwner) {
+            family = false; nextState = undefined;
             close(); clearImages(); cache = undefined; returning = false; lastOwner = owner;
         }
         if (!isRoute() || !api || !owner) {
@@ -54,11 +57,22 @@ function start() {
         try {
             const resume = returning ? cache : undefined;
             returning = false;
-            const state = resume?.state ?? initialState();
-            const world = resume?.world ?? await worldRequest<World>(api, abort.signal, { theme: state.theme });
+            const state = nextState ?? resume?.state ?? initialState();
+            nextState = undefined;
+            state.family = family;
+            const world = resume?.world ?? await worldRequest<World>(api, abort.signal, { theme: state.theme, family:String(family) });
             if (abort.signal.aborted) return;
+            const changeFamily = () => {
+                family = !family; cache = undefined; nextState = state;
+                close(); void sync();
+            };
             if (world.Count === 0) {
                 currentRoot.innerHTML = '<p class="jb-message">Keine Filme oder Staffeln mit Inhalt.</p>';
+                if (family) {
+                    const reset = document.createElement('button');
+                    reset.textContent = 'Family ausschalten'; reset.className = 'raised emby-button';
+                    reset.onclick = changeFamily; currentRoot.append(reset);
+                }
                 return;
             }
             if (!resume) {
@@ -68,7 +82,7 @@ function start() {
             }
             cache = { world, state };
             const reload = () => { close(); void sync(); };
-            ball = new Ball(currentRoot, world, api, state, images, reload, () => { returning = true; });
+            ball = new Ball(currentRoot, world, api, state, images, reload, () => { returning = true; }, changeFamily);
         } catch (error) {
             if (!abort.signal.aborted) {
                 console.error('MediaSphere: Laden fehlgeschlagen', error);

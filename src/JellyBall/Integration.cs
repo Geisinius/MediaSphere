@@ -36,7 +36,7 @@ public sealed class Integration(ILogger<Integration> logger) : IHostedService
             var register = _interface?.GetMethod("RegisterTransformation");
             if (register == null)
             {
-                logger.LogError("JellyBall: File Transformation 3.x fehlt. Webintegration wurde nicht aktiviert.");
+                logger.LogError("MediaSphere: File Transformation 3.x fehlt. Webintegration wurde nicht aktiviert.");
                 return Task.CompletedTask;
             }
 
@@ -52,11 +52,11 @@ public sealed class Integration(ILogger<Integration> logger) : IHostedService
             var payloadType = register.GetParameters()[0].ParameterType;
             var payload = payloadType.GetMethod("Parse", [typeof(string)])!.Invoke(null, [json]);
             register.Invoke(null, [payload]);
-            logger.LogInformation("JellyBall: Webintegration registriert (Version {Version}).", AssetController.Version);
+            logger.LogInformation("MediaSphere: Webintegration registriert (Version {Version}).", AssetController.Version);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "JellyBall: File-Transformation-Registrierung fehlgeschlagen.");
+            logger.LogError(ex, "MediaSphere: File-Transformation-Registrierung fehlgeschlagen.");
         }
         return Task.CompletedTask;
     }
@@ -64,7 +64,7 @@ public sealed class Integration(ILogger<Integration> logger) : IHostedService
     public Task StopAsync(CancellationToken cancellationToken)
     {
         try { _interface?.GetMethod("RemoveTransformation")?.Invoke(null, [Plugin.PluginId]); }
-        catch (Exception ex) { logger.LogDebug(ex, "JellyBall: Transformation beim Beenden nicht entfernt."); }
+        catch (Exception ex) { logger.LogDebug(ex, "MediaSphere: Transformation beim Beenden nicht entfernt."); }
         return Task.CompletedTask;
     }
 

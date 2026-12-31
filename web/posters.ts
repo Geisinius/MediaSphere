@@ -1,6 +1,6 @@
 // Only the latest viewport gets work. Keep identical series covers in one request.
 export class Posters {
-    constructor(private cache: Map<string, string>) {}
+    constructor(private cache: Map<string, string>, private redraw: () => void) {}
     private show(image: HTMLElement, url: string) {
         image.dataset.jbLoaded = image.dataset.jbPoster!;
         image.style.backgroundImage = `url(${JSON.stringify(url)})`;
@@ -82,6 +82,7 @@ export class Posters {
                 this.show(target, objectUrl);
             }
             this.wanted.delete(url);
+            this.redraw();
             this.pump();
         };
         img.onerror = fail;

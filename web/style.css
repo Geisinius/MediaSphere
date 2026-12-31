@@ -1,4 +1,4 @@
-/* Only JellyBall geometry and controls. Cards inherit Jellyfin's theme and Custom CSS. */
+/* Only MediaSphere geometry and controls. Cards inherit Jellyfin's theme and Custom CSS. */
 #jellyball {
     --jb-accent: var(--jf-palette-primary-main, var(--mui-palette-primary-main, #00a4dc));
     position: fixed; top: 4em; right: 0; bottom: 0; left: 0; z-index: 99;
@@ -8,9 +8,14 @@
 .jb-active .mainAnimatedPages, .jb-active .skinBody .homePage,
 .jb-active .skinBody .homePage * { visibility: hidden !important; }
 #jellyball .jb-toolbar {
-    display: grid; align-items: center; grid-template-columns: auto auto repeat(2, minmax(10em, 16em)) auto;
-    justify-content: center; gap: 1.8em; padding: .65em 2%; flex: 0 0 auto;
+    display: grid; align-items: center; grid-template-columns: auto auto auto repeat(2,minmax(9em, 14em)) auto minmax(10em,1fr);
+    gap: .9em; padding: .35em 2%; flex: 0 0 auto;
 }
+#jellyball .jb-family { display:flex; align-items:center; gap:.6em; color:inherit; border:0; background:none; padding:.45em 0; }
+#jellyball .jb-family span { width:2.35em; border-radius:1em; background:#8889; padding:.18em; }
+#jellyball .jb-family span::before { content:""; display:block; width:1em; height:1em; background:white; border-radius:50%; }
+#jellyball .jb-family[aria-checked=true] span { background:var(--jb-accent); }
+#jellyball .jb-family[aria-checked=true] span::before { margin-left:auto; }
 #jellyball .jb-toolbar h2 { display: flex; align-items: center; gap: .35em; margin: 0; padding: 0; }
 #jellyball .jb-toolbar h2 i { color: var(--jb-accent); }
 #jellyball .jb-toolbar :is(label, select, input, button) { font: inherit; margin: 0; }
@@ -75,23 +80,35 @@
 .jb-fallback .cardText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* The library card clips outside its box. Keep all four edges on the image. */
 #jellyball .jb-selected .cardImageContainer { outline: 3px solid var(--jb-accent) !important; outline-offset: -3px; }
-#jellyball .jb-bottom {
-    display: flex; justify-content: space-between; gap: 1em; padding: .6em 2%;
-    min-height: 1.2em;
-}
-#jellyball .jb-selection { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#jellyball .jb-status { display:block; font-size:.86em; opacity:.8; }
+#jellyball .jb-toolbar h2 { font-size:1.16em; }
+#jellyball .jb-selection { min-width:0; text-align:end; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; }
 #jellyball .jb-message { padding: 2em; }
-@media (max-width: 68em) {
-    #jellyball .jb-toolbar { gap: .4em 1.2em; grid-template-columns: calc(50% - .6em) minmax(0,1fr) auto; padding-inline: 4%; }
+#jellyball .jb-stage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#jellyball .jb-stage .jb-fog { z-index: 3; }
+#jellyball .jb-stage canvas[hidden] { display:none !important; }
+#jellyball .jb-surface .cardImageIcon { display:none !important; }
+#jellyball .jb-surface .cardScalable, #jellyball .jb-surface .cardImageContainer,
+#jellyball .jb-surface .cardPadder { background:transparent !important; box-shadow:none !important; outline:none !important; }
+@media (max-width: 76em) {
+    #jellyball .jb-toolbar { gap: .4em 1.2em; grid-template-columns: 1fr 1fr auto auto; padding-inline: 4%; }
+    #jellyball .jb-heading { grid-area:1 / 1; }
+    #jellyball .jb-selection { grid-area:2 / 3 / 3 / 5; font-size:.9em; max-width:15em; }
     #jellyball .jb-theme select { flex: 1; }
+    #jellyball .jb-enter { grid-area: 1 / 4; }
+    #jellyball .jb-family { grid-area:1 / 3; justify-self:end; }
+    #jellyball .jb-theme { grid-area:1 / 2; }
+    #jellyball .jb-slider:last-of-type { grid-column: 2 / 3; }
+}
+@media (max-width: 48em) {
+    #jellyball .jb-toolbar { grid-template-columns: calc(50% - .4em) minmax(0,1fr) auto; gap: .4em .8em; }
+    #jellyball .jb-toolbar h2 { display:none; }
+    #jellyball .jb-family { grid-area:1 / 2; }
     #jellyball .jb-enter { grid-area: 1 / 3; }
     #jellyball .jb-slider:last-of-type { grid-column: 2 / 4; }
-}
-@media (max-width: 40em) {
-    #jellyball .jb-toolbar { grid-template-columns: calc(50% - .4em) minmax(0,1fr) auto; gap: .4em .8em; }
-    #jellyball .jb-toolbar h2 { font-size: 1em; grid-area: 1 / 1; }
-    #jellyball .jb-toolbar .jb-theme { grid-area: 1 / 1 / 2 / 3; margin-inline-start: 7em; }
+    #jellyball .jb-toolbar .jb-theme { grid-area: 1 / 1; margin:0; }
     #jellyball .jb-toolbar h2 i, #jellyball .jb-theme span { display: none; }
     #jellyball .jb-theme select { width: 100%; }
-    #jellyball .jb-bottom { flex-direction: column; gap: .2em; padding-inline: 4%; }
+    #jellyball .jb-heading { grid-area:3 / 1; }
+    #jellyball .jb-selection { grid-area:3 / 1 / 4 / 4; margin-left:8em; max-width:none; display:block; text-overflow:ellipsis; white-space:nowrap; }
 }

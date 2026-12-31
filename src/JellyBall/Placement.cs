@@ -2,6 +2,8 @@ namespace JellyBall;
 
 internal sealed record Title(Guid Id, string[] Genres, string[] Tags, int? Year, string? Rating, long? Ticks, string? Hash);
 
+internal readonly record struct Placed(Guid Id, string Category);
+
 internal static class Placement
 {
     internal static readonly string[] Themes = ["genre", "tags", "decade", "rating", "runtime", "color"];
@@ -123,25 +125,25 @@ internal static class Placement
         return result.ToArray();
     }
 
-    internal static Guid[] Arrange(Title[] input, int[][] slots, string theme, int week)
+    internal static Placed[] Arrange(Title[] input, int[][] slots, string theme, int week)
     {
         var rng = new Random(unchecked(week * 17 + Array.IndexOf(Themes, theme)));
-        var ids = new Guid[input.Length];
+        var ids = new Placed[input.Length];
         var groups = input.GroupBy(t => Category(t, theme, rng) ?? "").OrderBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => {
-                var members = g.Select(t => t.Id).ToArray();
+                var members = g.Select(t => new Placed(t.Id,g.Key)).ToArray();
                 rng.Shuffle(members);
-                return (g.Key, Ids: new Queue<Guid>(members));
+                return (g.Key, Ids: new Queue<Placed>(members));
             }).ToArray();
         rng.Shuffle(groups);
         var patches = slots.ToArray();
         rng.Shuffle(patches);
-        var unknown = groups.FirstOrDefault(g => g.Key.Length == 0).Ids ?? new Queue<Guid>();
-        var known = new PriorityQueue<Queue<Guid>, int>();
+        var unknown = groups.FirstOrDefault(g => g.Key.Length == 0).Ids ?? new Queue<Placed>();
+        var known = new PriorityQueue<Queue<Placed>, int>();
         foreach (var g in groups) if (g.Key.Length > 0) known.Enqueue(g.Ids, -g.Ids.Count);
         foreach (var patch in patches.OrderByDescending(p => p.Length))
         {
-            var chunk = new Guid[patch.Length];
+            var chunk = new Placed[patch.Length];
             int i = 0;
             while (i < chunk.Length)
             {

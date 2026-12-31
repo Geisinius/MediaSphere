@@ -84,7 +84,7 @@ export class WindowData {
     private active = false;
     private timer = 0;
     private abort = new AbortController();
-    constructor(private api: ApiClient, private theme: string, private revision: string,
+    constructor(private api: ApiClient, private theme: string, private revision: string, private family: boolean,
         private redraw: () => void, private expired: () => void, private error: (failed: boolean) => void) {}
     get(slot: number) { return this.entries.get(slot); }
     update(slots: number[]) {
@@ -99,13 +99,15 @@ export class WindowData {
         if (!missing.length || this.abort.signal.aborted) return;
         this.active = true;
         try {
-            const result = await worldRequest<{Expired?: boolean; Items: { Slot:number; Item:Item }[]}>(
-                this.api, this.abort.signal, { theme:this.theme, revision:this.revision, slots:missing.join(',') });
+            const result = await worldRequest<{Expired?: boolean; Items: { Slot:number; Category?:string; Item:Item }[]}>(
+                this.api, this.abort.signal, { theme:this.theme, family:String(this.family), revision:this.revision, slots:missing.join(',') });
             if (result.Expired) { this.expired(); return; }
-            const bySlot = new Map(result.Items.map(row => [row.Slot,row.Item]));
+            const bySlot = new Map(result.Items.map(row => [row.Slot,row]));
             for (const index of missing) if (this.wanted.has(index)) {
-                const item = bySlot.get(index);
-                this.entries.set(index, item ? asEntry(item) : null);
+                const row = bySlot.get(index);
+                const entry = row ? asEntry(row.Item) : null;
+                if (entry) entry.category = row?.Category;
+                this.entries.set(index,entry);
             }
             this.error(false);
             this.redraw();

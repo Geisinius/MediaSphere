@@ -1,25 +1,28 @@
 import { card, details, WindowData, type World, type ApiClient } from './jellyfin';
 import { candidates, mod } from './layout';
-import { lens, quad } from './projection';
+import { Planet } from './planet';
+import { vignette } from './edge';
 import { themes, type Entry, type Theme } from './model';
 import { Posters } from './posters';
 
-export interface BallState { theme: Theme; x: number; y: number; zoom: number; curve: number }
+export interface BallState { theme: Theme; x: number; y: number; family: boolean; planet: number; zoom:number }
 interface VisibleCell { entry: Entry; x: number; y: number; key: string }
 export function initialState(): BallState {
     const keys = Object.keys(themes) as Theme[];
-    let zoom = 1, curve = 0.7;
+    let zoom = 100;
+    try { zoom = Math.max(65, Math.min(160, Number(localStorage.getItem('mediasphere-zoom')) || 100)); } catch {}
+    let planet=100;
     try {
-        const stored = JSON.parse(localStorage.getItem('jellyball-display') || '{}');
-        if (Number.isFinite(stored.zoom)) zoom = Math.max(0.65, Math.min(1.6, stored.zoom));
-        if (Number.isFinite(stored.curve)) curve = Math.max(0, Math.min(1, stored.curve));
-    } catch { /* Private browsing/storage disabled. */ }
-    return { theme: keys[Math.floor(Math.random() * keys.length)], x: 0, y: 0, zoom, curve };
+        const saved=localStorage.getItem('mediasphere-curve');
+        if(saved!==null && Number.isFinite(Number(saved))) planet=Math.max(0,Math.min(200,Number(saved)));
+    } catch {}
+    return { theme: keys[Math.floor(Math.random() * keys.length)], x: 0, y: 0, family:false, planet, zoom };
 }
 
 export class Ball {
     private data!: WindowData;
     private stage: HTMLElement;
+    private planet: Planet;
     private status: HTMLElement;
     private selection: HTMLElement;
     private nodes = new Map<string, { element: HTMLElement; slot: HTMLElement; visible: VisibleCell; image: HTMLElement | null }>();
@@ -45,25 +48,28 @@ export class Ball {
     private lastSelected = '';
 
     constructor(private root: HTMLElement, private world: World, private api: ApiClient,
-        public state: BallState, images: Map<string, string>, private reload: () => void, private leaving: () => void) {
-        this.posters = new Posters(images);
+        public state: BallState, images: Map<string, string>, private reload: () => void, private leaving: () => void, changeFamily: () => void) {
+        this.posters = new Posters(images, () => this.wake());
         root.innerHTML = `<div class="jb-toolbar">
-          <h2 class="sectionTitle"><i class="material-icons" aria-hidden="true">sports_basketball</i>MediaSphere</h2>
+          <div class="jb-heading"><h2 class="sectionTitle"><i class="material-icons" aria-hidden="true">sports_basketball</i>MediaSphere</h2><span class="jb-status"></span></div>
           <label class="jb-theme"><span>Thema</span>
             <select class="emby-select emby-select-withcolor" aria-label="Thema"></select>
             <i class="material-icons" aria-hidden="true">expand_more</i>
           </label>
-          <label class="jb-slider">Krümmung <span aria-hidden="true"></span>
-            <input aria-label="Krümmung" type="range" min="0" max="1" step=".05" class="jb-curve"></label>
+          <button type="button" class="jb-family" role="switch" aria-checked="${state.family}"
+            title="Blendet bekannte Freigaben ab 16 aus. Unbekannte bleiben sichtbar.">Family<span></span></button>
+          <label class="jb-slider">Krümmung <span aria-hidden="true">100 %</span>
+            <input aria-label="Krümmung" type="range" min="0" max="200" step="5" value="100" class="jb-planet"></label>
           <label class="jb-slider">Zoom <span aria-hidden="true"></span>
-            <input aria-label="Zoom" type="range" min=".65" max="1.6" step=".05" class="jb-zoom"></label>
+            <input aria-label="Zoom" type="range" min="65" max="160" step="5" class="jb-zoom"></label>
           <button type="button" class="paper-icon-button-light jb-enter" title="Zurück zu den Postern" aria-label="Zurück zu den Postern">
             <i class="material-icons" aria-hidden="true">grid_view</i>
           </button>
+          <span class="jb-selection" aria-live="polite"></span>
         </div>
-        <div class="jb-stage" tabindex="0" role="listbox" aria-label="MediaSphere: mit Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen"></div>
-        <div class="jb-bottom"><span class="jb-status"></span><span class="jb-selection" aria-live="polite"></span></div>`;
+        <div class="jb-stage" tabindex="0" role="listbox" aria-label="MediaSphere: mit Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen"></div>`;
         this.stage = root.querySelector('.jb-stage')!;
+        vignette(this.stage);
         // Measure the client's portrait layout in its normal library context.
         // The probe has no poster URL, so measuring never downloads a hidden poster.
         const probe = document.createElement('div');
@@ -91,22 +97,21 @@ export class Ball {
             this.build(); this.wake(); this.stage.focus();
         });
         this.listen(root.querySelector('.jb-enter')!, 'click', () => this.stage.focus());
-        for (const key of ['curve', 'zoom'] as const) {
-            const input = root.querySelector<HTMLInputElement>(`.jb-${key}`)!;
-            input.value = String(state[key]);
-            const value = input.previousElementSibling!;
-            const updateSlider = () => {
-                const percent = `${Math.round(input.valueAsNumber * 100)} %`;
-                value.textContent = percent;
-                input.setAttribute('aria-valuetext', percent);
-                const fraction = (input.valueAsNumber - Number(input.min)) / (Number(input.max) - Number(input.min));
-                input.style.setProperty('--jb-fill', `${fraction * 100}%`);
+        this.listen(root.querySelector('.jb-family')!, 'click', changeFamily);
+        this.planet = new Planet(this.stage, images, () => this.wake());
+        for (const key of ['planet','zoom'] as const) {
+            const slider = root.querySelector<HTMLInputElement>(`.jb-${key}`)!;
+            slider.value = String(state[key]);
+            const update = () => {
+                state[key] = slider.valueAsNumber;
+                slider.previousElementSibling!.textContent = `${slider.value} %`;
+                slider.setAttribute('aria-valuetext', `${slider.value} %`);
+                slider.style.setProperty('--jb-fill',`${100*(state[key]-Number(slider.min))/(Number(slider.max)-Number(slider.min))}%`);
             };
-            updateSlider();
-            this.listen(input, 'input', () => {
-                state[key] = Number(input.value);
-                updateSlider();
-                try { localStorage.setItem('jellyball-display', JSON.stringify({ zoom: state.zoom, curve: state.curve })); } catch {}
+            update();
+            this.listen(slider, 'input', () => {
+                update();
+                try { localStorage.setItem(key==='zoom'?'mediasphere-zoom':'mediasphere-curve',slider.value); } catch {}
                 this.measure(); this.wake();
             });
         }
@@ -165,8 +170,8 @@ export class Ball {
         this.data?.destroy();
         this.selected = undefined;
         this.selection.textContent = '';
-        const status = `${this.world.Count.toLocaleString('de-DE')} Elemente · ${themes[this.state.theme]}`;
-        this.data = new WindowData(this.api, this.state.theme, this.world.Revision,
+        const status = `${this.world.Count.toLocaleString('de-DE')} Elemente`;
+        this.data = new WindowData(this.api, this.state.theme, this.world.Revision, this.state.family,
             () => this.wake(), this.reload, failed => { this.status.textContent = failed ? 'Verbindung unterbrochen – neuer Versuch …' : status; });
         for (const node of this.nodes.values()) node.slot.remove();
         for (const slot of this.placeholders.values()) slot.remove();
@@ -191,11 +196,11 @@ export class Ball {
         const sample = this.sample.getBoundingClientRect();
         const poster = this.sample.querySelector('.cardScalable')?.getBoundingClientRect();
         if (poster && poster.width > 0 && poster.height > 0 && sample.width > 60 && sample.width < this.width * .8) {
-            this.stepX = sample.width * this.state.zoom;
+            this.stepX = sample.width * this.state.zoom / 100;
             // Text, margin and padding keep their theme sizes when zooming.
             this.stepY = sample.height + (this.stepX - sample.width) * poster.height / poster.width;
         } else {
-            this.stepX = Math.round(Math.min(245, Math.max(138, this.width / 9)) * this.state.zoom);
+            this.stepX = Math.round(Math.min(245, Math.max(138, this.width / 9)) * this.state.zoom / 100);
             this.stepY = Math.round((this.stepX - 12) * 1.5) + 52;
         }
     }
@@ -231,7 +236,7 @@ export class Ball {
     }
 
     private render() {
-        const { extent, project } = lens(this.width, this.height, this.state.curve);
+        const extent = this.planet.begin(this.width, this.height, this.state.planet/100);
         const radiusX = this.width / this.stepX / 2 * extent + .5;
         const radiusY = this.height / this.stepY / 2 * extent + .5;
         const {x,y} = this.state;
@@ -248,11 +253,8 @@ export class Ball {
             const dx = (point.x - x) * this.stepX;
             const dy = (point.y - y) * this.stepY;
             const w = this.stepX, h = this.stepY;
-            const a = project(dx - w / 2, dy - h / 2), b = project(dx + w / 2, dy - h / 2);
-            const c = project(dx + w / 2, dy + h / 2), d = project(dx - w / 2, dy + h / 2);
-            const right = this.width / 2, bottom = this.height / 2;
-            if (Math.min(a.x, d.x) > right || Math.max(b.x, c.x) < -right ||
-                Math.min(a.y, b.y) > bottom || Math.max(c.y, d.y) < -bottom) continue;
+            const transform = this.planet.transform(dx,dy,w,h);
+            if (!transform) continue;
             visible.push(index);
             ahead.add(mod(index+Stride,Count)); ahead.add(mod(index-Stride,Count));
             ahead.add(mod(index+1,Count)); ahead.add(mod(index-1,Count));
@@ -270,8 +272,7 @@ export class Ball {
                 }
                 slot.style.width = `${w}px`;
                 slot.style.height = `${h}px`;
-                slot.style.transform = this.state.curve === 0 ? `translate(${a.x}px,${a.y}px)` :
-                    `matrix3d(${quad(w,h,a,b,c,d).join(',')})`;
+                slot.style.transform = transform;
                 continue;
             }
             const item = { entry, x:point.x, y:point.y, key:String(index) };
@@ -279,7 +280,7 @@ export class Ball {
             retained.add(item.key);
             let node = this.nodes.get(item.key);
             if (!node) {
-                const element = card(entry, this.api, 240);
+                const element = card(entry, this.api, devicePixelRatio > 1.25 ? 640 : 480);
                 element.dataset.jbKey = item.key;
                 element.id = `jb-option-${this.nodes.size}-${Math.floor(Math.random() * 1e9)}`;
                 const slot = document.createElement('div');
@@ -296,8 +297,8 @@ export class Ball {
                 style.width = `${w}px`;
                 style.height = `${h}px`;
             }
-            style.transform = this.state.curve === 0 ? `translate(${a.x}px,${a.y}px)` :
-                `matrix3d(${quad(w, h, a, b, c, d).join(',')})`;
+            style.transform = transform;
+            if (node.image) this.planet.poster(node.image, dx, dy, w, h, index===center, this.sizeChanged);
         }
         if (visible.length > 100) {
             // At extreme zoom or resolution keep one full viewport within one batch.
@@ -329,19 +330,21 @@ export class Ball {
                 if (node.element.getAttribute('aria-selected') !== String(selected)) node.element.setAttribute('aria-selected', String(selected));
             }
         }
+        this.planet.end();
         this.selected = closest;
         if (closest) {
             const node = this.nodes.get(closest.key)!;
             this.stage.setAttribute('aria-activedescendant', node.element.id);
             if (this.lastSelected !== closest.entry.item.Id) {
                 const item = closest.entry.item;
-                this.selection.textContent = [item.SeriesName, item.Name].filter(Boolean).join(' · ');
+                const title = [item.SeriesName, item.Name].filter(Boolean).join(' · ');
+                this.selection.textContent = this.selection.title = [closest.entry.category,title].filter(Boolean).join(' – ');
                 this.lastSelected = item.Id;
             }
         } else {
             this.stage.removeAttribute('aria-activedescendant');
             this.lastSelected = '';
-            this.selection.textContent = this.data.get(center) === null ? 'Nicht mehr verfügbar' : 'Lädt …';
+            this.selection.title = this.selection.textContent = this.data.get(center) === null ? 'Nicht mehr verfügbar' : 'Lädt …';
         }
     }
 
@@ -378,7 +381,16 @@ export class Ball {
         if (cancel || performance.now() - this.drag.time > 100) this.vx = this.vy = 0;
         // Pointer capture retargets clicks to the stage; hit-test an intentional tap here.
         const hit = !this.suppressClick ? document.elementFromPoint(event.clientX, event.clientY) : null;
-        const tap = this.cardControl(hit) ? null : hit?.closest<HTMLElement>('.jb-card');
+        let tap = this.cardControl(hit) ? null : hit?.closest<HTMLElement>('.jb-card');
+        if (hit && !this.cardControl(hit) && !hit.closest('.cardText')) {
+            const point = this.planet.point(event.clientX,event.clientY);
+            if (point) {
+                const x=Math.round(this.state.x+point.x/this.stepX);
+                const y=Math.round(this.state.y+point.y/this.stepY);
+                const node=this.nodes.get(String(mod(y*this.world.Stride+x,this.world.Count)));
+                tap=node && node.visible.x===x && node.visible.y===y ? node.element : null;
+            }
+        }
         this.drag = undefined; this.stage.classList.remove('jb-dragging');
         if (this.stage.hasPointerCapture(event.pointerId)) this.stage.releasePointerCapture(event.pointerId);
         this.wake();
@@ -422,6 +434,7 @@ export class Ball {
 
     destroy() {
         this.data.destroy();
+        this.planet.destroy();
         this.posters.destroy();
         this.destroyed = true; cancelAnimationFrame(this.frame);
         this.cleanup.forEach(fn => fn()); this.nodes.clear(); this.root.textContent = '';
