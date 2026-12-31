@@ -1,19 +1,29 @@
-# MediaSphere
+# ![MediaSphere](docs/banner.png)
 
 [English](README.md) · **Deutsch**
 
-Du erinnerst dich an ein blaues Poster, aber nicht an den Titel? Zieh die gewölbte Posterwand in eine beliebige Richtung und entdecke Filme und Staffeln, die in deiner Bibliothek nebeneinanderpassen.
+Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr ein? Wähle **Posterfarbe** und ziehe die Wand zu den blauen Motiven. Oder starte mit **Genre**, wenn du nach einem Film suchst, der zu deinem letzten Fund passt.
 
-![MediaSphere · Posterwand](docs/preview.png)
+![MediaSphere in der Standardansicht: Filme auf einer gewölbten Posterwand](docs/preview.jpg)
 
-- **Thema wählen:** Gruppiere deine Sammlung nach Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Tags oder Posterfarbe.
-- **Ansicht anpassen:** Bestimme Zoom und Krümmung der Wand.
-- **Stöbern:** Ziehe die Wand oder nutze die Pfeiltasten. Öffne ein Poster und kehre danach an dieselbe Stelle zurück.
+## Die Bibliothek erkunden
+
+Öffne **MediaSphere** bei den Favoriten oder im Seitenmenü. Die Wand startet an einer zufälligen Stelle. Filme und einzelne Staffeln stehen nebeneinander, und du kannst dich in jede Richtung bewegen, ohne umzublättern.
+
+- **Thema:** Wähle Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Kategorien / Tags oder Posterfarbe. Jedes Thema ordnet dieselbe Sammlung anders an. Auch Titel mit fehlenden Angaben bleiben dabei.
+- **Ansicht:** Mit **Zoom** holst du die Poster näher heran. Über **Krümmung** stellst du die Wand von flach bis stark gewölbt ein. Der Browser merkt sich beides.
+- **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle.
+
+Wenn du auch [HyperZap](https://github.com/Geisinius/HyperZap/blob/main/README.de.md) nutzt, fügt **+** auf einem Filmposter den Film direkt deiner Rotation hinzu.
 
 ## Installation
 
-Getestet mit Jellyfin Web 12.4 und [File Transformation 3.0.3.0](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation).
+Für Jellyfin Web im Browser. Getestet mit Server 12.4 und File Transformation 3.0.3.0.
 
-Füge den [Plugin-Katalog](https://github.com/Geisinius/jellyfin-plugins/blob/main/README.de.md) hinzu. Installiere **MediaSphere** im Katalog, starte den Server neu und lade den Browser neu.
+1. Installiere [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) und starte den Server neu.
+2. Füge den [Plugin-Katalog](https://github.com/Geisinius/jellyfin-plugins/blob/main/README.de.md) hinzu, falls er noch fehlt, und installiere **MediaSphere**.
+3. Starte den Server neu und lade die Weboberfläche mit **Strg+F5** neu.
 
-Unabhängiges Projekt · [GPL-3.0-only](LICENSE) · [Build](BUILD.md) · [Bildquellen](docs/credits.md)
+Unabhängiges Plugin. Kein offizielles Angebot des Jellyfin-Projekts.
+
+[GPL-3.0-only](LICENSE) · [Build](BUILD.md) · [Bildquellen](docs/credits.md)

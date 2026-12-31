@@ -1,19 +1,29 @@
-# MediaSphere
+# ![MediaSphere](docs/banner.png)
 
 **English** · [Deutsch](README.de.md)
 
-Remember a blue poster but can’t recall the title? Drag the curved poster wall in any direction and discover movies and seasons that belong together in your library.
+You remember a blue poster, but the title escapes you. Choose **Posterfarbe** (poster color) and drag the wall over to the blue covers. Or start with **Genre** to find something similar to a film you just discovered.
 
-![MediaSphere · Poster wall](docs/preview.png)
+![MediaSphere’s curved poster wall in the default web interface](docs/preview.jpg)
 
-- **Choose a theme.** Group your library by genre, decade, age rating, runtime, tags or poster color.
-- **Adjust the view.** Set how close the posters appear and how much the wall curves.
-- **Browse.** Drag or use the arrow keys. Open a poster and come back to the same spot.
+## Explore your library
+
+Open **MediaSphere** next to Favorites or in the sidebar. Each visit starts at a random spot. Movies and individual seasons share the same wall, and you can move in any direction without turning a page.
+
+- **Theme:** Group your collection by genre, decade, age rating, runtime, tags or poster color. Each theme rearranges the same library. Titles with missing details stay on the wall.
+- **View:** Use **Zoom** to bring posters closer and **Krümmung** (curvature) to go from a flat grid to a curved wall. Your browser remembers both settings.
+- **Navigation:** Drag the wall or move the selection with the arrow keys. Click a poster or press **Enter** for details. Go back to pick up browsing at the same spot.
+
+If you also use [HyperZap](https://github.com/Geisinius/HyperZap), select **+** on a movie poster to add it straight to your rotation.
 
 ## Installation
 
-Tested with Jellyfin Web 12.4 and [File Transformation 3.0.3.0](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation).
+For Jellyfin Web in a browser. Tested with Server 12.4 and File Transformation 3.0.3.0. The plugin uses German labels.
 
-Add the [plugin catalog](https://github.com/Geisinius/jellyfin-plugins). Install **MediaSphere** from the catalog, restart the server and reload your browser. The interface uses German labels.
+1. Install [File Transformation](https://github.com/IAmParadox27/jellyfin-plugin-file-transformation) and restart the server.
+2. Add the [plugin catalog](https://github.com/Geisinius/jellyfin-plugins) if needed, then install **MediaSphere**.
+3. Restart the server and refresh the web app with **Ctrl+F5**.
 
-Independent project · [GPL-3.0-only](LICENSE) · [Build](BUILD.md) · [Image credits](docs/credits.md)
+Independent plugin. Not affiliated with the Jellyfin project.
+
+[GPL-3.0-only](LICENSE) · [Build](BUILD.md) · [Image credits](docs/credits.md)

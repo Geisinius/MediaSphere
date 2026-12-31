@@ -1,6 +1,6 @@
 # Preview credits
 
-The preview shows a local test session with public-domain US film posters from Wikimedia Commons. The artwork is separate from the software license. No film files or library are distributed.
+Captured locally in Jellyfin Web 12.4 with the default styling and public-domain US film posters from Wikimedia Commons. The artwork is separate from the software license. No film files or library are distributed.
 
 - [Safety Last! (1923)](https://commons.wikimedia.org/wiki/File:Safety_last_poster.jpg)
 - [Sherlock Jr. (1924)](https://commons.wikimedia.org/wiki/File:Sherlock_jr_poster.jpg)
