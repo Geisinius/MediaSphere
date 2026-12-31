@@ -1,5 +1,6 @@
 /* Only JellyBall geometry and controls. Cards inherit Jellyfin's theme and Custom CSS. */
 #jellyball {
+    --jb-accent: var(--jf-palette-primary-main, var(--mui-palette-primary-main, #00a4dc));
     position: fixed; top: 4em; right: 0; bottom: 0; left: 0; z-index: 99;
     display: flex; flex-direction: column;
     overflow: hidden;
@@ -7,11 +8,41 @@
 .jb-active .mainAnimatedPages, .jb-active .skinBody .homePage,
 .jb-active .skinBody .homePage * { visibility: hidden !important; }
 #jellyball .jb-toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .65em 1em;
-    padding: .5em 2%; flex: 0 0 auto;
+    display: grid; align-items: center; grid-template-columns: auto auto repeat(2, minmax(10em, 16em)) auto;
+    justify-content: center; gap: 1.8em; padding: .65em 2%; flex: 0 0 auto;
 }
-#jellyball h2 { margin: 0 .4em 0 0; font-size: 1.2em; }
-#jellyball h2 { display: flex; align-items: center; gap: .35em; }
+#jellyball .jb-toolbar h2 { display: flex; align-items: center; gap: .35em; margin: 0; padding: 0; }
+#jellyball .jb-toolbar h2 i { color: var(--jb-accent); }
+#jellyball .jb-toolbar :is(label, select, input, button) { font: inherit; margin: 0; }
+#jellyball .jb-theme { display: flex; align-items: center; gap: .7em; position: relative; min-width: 0; }
+#jellyball .jb-theme select {
+    appearance: none; width: auto; min-width: 0; max-width: 100%; padding: .55em 2.2em .55em .85em;
+    border-radius: .7em; cursor: pointer; background-image: none; text-overflow: ellipsis;
+}
+#jellyball .jb-theme i { position: absolute; right: .4em; pointer-events: none; font-size: 1.35em; }
+#jellyball .jb-slider { display: grid; grid-template-columns: 1fr auto; min-width: 0; }
+#jellyball .jb-slider span { font-variant-numeric: tabular-nums; color: var(--jb-accent); }
+#jellyball .jb-slider input {
+    grid-column: 1 / -1; width: 100%; min-width: 0; height: 1.6em; padding: 0; border: 0;
+    appearance: none; background: transparent; cursor: pointer; color: inherit;
+    --jb-track: linear-gradient(to right, var(--jb-accent) var(--jb-fill), rgba(128,128,128,.45) var(--jb-fill));
+}
+#jellyball .jb-slider input::-webkit-slider-runnable-track { height: .3em; border-radius: 1em; background: var(--jb-track); }
+#jellyball .jb-slider input::-moz-range-track { height: .3em; border-radius: 1em; background: var(--jb-track); }
+#jellyball .jb-slider input::-webkit-slider-thumb {
+    appearance: none; width: .95em; height: .95em; margin-top: -.325em; border-radius: 50%;
+    background: var(--jb-accent); box-shadow: 0 1px 4px #0005;
+}
+#jellyball .jb-slider input::-moz-range-thumb {
+    width: .95em; height: .95em; border: 0; border-radius: 50%;
+    background: var(--jb-accent); box-shadow: 0 1px 4px #0005;
+}
+#jellyball .jb-slider input:is(:hover,:focus-visible)::-webkit-slider-thumb { box-shadow: 0 0 0 .35em color-mix(in srgb,var(--jb-accent) 24%,transparent); }
+#jellyball .jb-slider input:is(:hover,:focus-visible)::-moz-range-thumb { box-shadow: 0 0 0 .35em color-mix(in srgb,var(--jb-accent) 24%,transparent); }
+#jellyball .jb-enter { display: grid; place-items: center; padding: .55em; border-radius: 50%; }
+#jellyball .jb-enter i { font-size: 1.5em; }
+#jellyball .jb-toolbar :focus-visible { outline: 2px solid var(--jb-accent) !important; outline-offset: 2px; }
+#jellyball .jb-toolbar input:focus-visible { outline-offset: -1px; border-radius: .6em; }
 #jellyball .jb-loading { pointer-events: none; }
 [data-jb-menu] .material-icons { margin-inline-end: .3em; }
 .headerTabs .jb-tv { margin: 0; padding: .8em 1.5em; vertical-align: middle; }
@@ -20,9 +51,6 @@
     color: var(--jf-palette-primary-main, var(--mui-palette-primary-main, #00a4dc)) !important;
 }
 .jb-active .headerTabs .emby-tab-button-active:not(:focus) { color: inherit; }
-#jellyball label { display: flex; align-items: center; gap: .4em; font-size: .9em; }
-#jellyball select { width: auto; max-width: 13em; margin: 0; }
-#jellyball input[type=range] { width: 7em; accent-color: var(--jf-palette-primary-main, auto); }
 #jellyball button { cursor: pointer; }
 #jellyball .jb-stage {
     flex: 1 1 auto; min-height: 100px; position: relative; overflow: hidden;
@@ -45,14 +73,25 @@
     position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-position: center; background-size: cover;
 }
 .jb-fallback .cardText { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.jb-selected .cardScalable { outline: 2px solid var(--jf-palette-primary-main, currentColor); outline-offset: 2px; }
+/* The library card clips outside its box. Keep all four edges on the image. */
+#jellyball .jb-selected .cardImageContainer { outline: 3px solid var(--jb-accent) !important; outline-offset: -3px; }
 #jellyball .jb-bottom {
     display: flex; justify-content: space-between; gap: 1em; padding: .6em 2%;
-    font-size: .8em; min-height: 1.2em;
+    min-height: 1.2em;
 }
 #jellyball .jb-selection { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #jellyball .jb-message { padding: 2em; }
-@media (max-width: 700px) {
-    #jellyball .jb-toolbar { gap: .4em; font-size: .85em; }
-    #jellyball .jb-bottom { flex-direction: column; gap: .2em; }
+@media (max-width: 68em) {
+    #jellyball .jb-toolbar { gap: .4em 1.2em; grid-template-columns: calc(50% - .6em) minmax(0,1fr) auto; padding-inline: 4%; }
+    #jellyball .jb-theme select { flex: 1; }
+    #jellyball .jb-enter { grid-area: 1 / 3; }
+    #jellyball .jb-slider:last-of-type { grid-column: 2 / 4; }
+}
+@media (max-width: 40em) {
+    #jellyball .jb-toolbar { grid-template-columns: calc(50% - .4em) minmax(0,1fr) auto; gap: .4em .8em; }
+    #jellyball .jb-toolbar h2 { font-size: 1em; grid-area: 1 / 1; }
+    #jellyball .jb-toolbar .jb-theme { grid-area: 1 / 1 / 2 / 3; margin-inline-start: 7em; }
+    #jellyball .jb-toolbar h2 i, #jellyball .jb-theme span { display: none; }
+    #jellyball .jb-theme select { width: 100%; }
+    #jellyball .jb-bottom { flex-direction: column; gap: .2em; padding-inline: 4%; }
 }

@@ -13,8 +13,8 @@ Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr e
 Öffne **MediaSphere** bei den Favoriten oder im Seitenmenü. Die Wand startet an einer zufälligen Stelle. Filme und einzelne Staffeln stehen nebeneinander, und du kannst dich in jede Richtung bewegen, ohne umzublättern.
 
 - **Thema:** Wähle Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Kategorien / Tags oder Posterfarbe. Jedes Thema ordnet dieselbe Sammlung anders an. Auch Titel mit fehlenden Angaben bleiben dabei.
-- **Ansicht:** Mit **Zoom** holst du die Poster näher heran. Über **Krümmung** stellst du die Wand von flach bis stark gewölbt ein. Der Browser merkt sich beides.
-- **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle.
+- **Ansicht:** Mit **Zoom** holst du die Poster näher heran. Über **Krümmung** stellst du die Wand von flach bis stark gewölbt ein. Beide Regler zeigen den aktuellen Prozentwert. Der Browser merkt sich beides.
+- **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle. Das Rastersymbol neben **Zoom** bringt die Tastatursteuerung zurück zur Wand.
 
 Wenn du auch [HyperZap](https://github.com/Geisinius/HyperZap/blob/main/README.de.md) nutzt, fügt **+** auf einem Filmposter den Film direkt deiner Rotation hinzu.
 

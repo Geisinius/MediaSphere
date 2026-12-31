@@ -13,8 +13,8 @@ You remember a blue poster, but the title escapes you. Choose **Posterfarbe** (p
 Open **MediaSphere** next to Favorites or in the sidebar. Each visit starts at a random spot. Movies and individual seasons share the same wall, and you can move in any direction without turning a page.
 
 - **Theme:** Group your collection by genre, decade, age rating, runtime, tags or poster color. Each theme rearranges the same library. Titles with missing details stay on the wall.
-- **View:** Use **Zoom** to bring posters closer and **Krümmung** (curvature) to go from a flat grid to a curved wall. Your browser remembers both settings.
-- **Navigation:** Drag the wall or move the selection with the arrow keys. Click a poster or press **Enter** for details. Go back to pick up browsing at the same spot.
+- **View:** Use **Zoom** to bring posters closer and **Krümmung** (curvature) to go from a flat grid to a curved wall. Both sliders show percentages and your browser remembers the settings.
+- **Navigation:** Drag the wall or move the selection with the arrow keys. Click a poster or press **Enter** for details. Go back to pick up browsing at the same spot. The grid icon next to **Zoom** returns keyboard focus to the wall.
 
 If you also use [HyperZap](https://github.com/Geisinius/HyperZap), select **+** on a movie poster to add it straight to your rotation.
 
