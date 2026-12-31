@@ -1,3 +1,4 @@
+import { tr } from './model';
 import { attachOriginalCards, identity, worldRequest, type World } from './jellyfin';
 import { Ball, initialState, type BallState } from './ball';
 
@@ -48,7 +49,7 @@ function start() {
         opening = true;
         root = document.createElement('section'); root.id = 'jellyball'; root.className = 'libraryPage';
         root.setAttribute('aria-label', 'MediaSphere');
-        root.innerHTML = '<p class="jb-message" role="status">MediaSphere wird vorbereitet …</p>';
+        root.innerHTML = '<p class="jb-message" role="status">' + tr('MediaSphere wird vorbereitet …','Preparing MediaSphere …') + '</p>';
         document.body.appendChild(root); document.body.classList.add('jb-active');
         document.querySelectorAll<HTMLElement>('.mainAnimatedPages, .skinBody .homePage').forEach(element => {
             if (!element.hasAttribute('inert')) { element.setAttribute('inert', ''); element.dataset.jbInert = '1'; }
@@ -67,10 +68,10 @@ function start() {
                 close(); void sync();
             };
             if (world.Count === 0) {
-                currentRoot.innerHTML = '<p class="jb-message">Keine Filme oder Staffeln mit Inhalt.</p>';
+                currentRoot.innerHTML = '<p class="jb-message">' + tr('Keine Filme oder Staffeln mit Inhalt.','No movies or seasons with playable items.') + '</p>';
                 if (family) {
                     const reset = document.createElement('button');
-                    reset.textContent = 'Family ausschalten'; reset.className = 'raised emby-button';
+                    reset.textContent = tr('Family ausschalten','Turn Family off'); reset.className = 'raised emby-button';
                     reset.onclick = changeFamily; currentRoot.append(reset);
                 }
                 return;
@@ -88,8 +89,8 @@ function start() {
                 console.error('MediaSphere: Laden fehlgeschlagen', error);
                 currentRoot.textContent = '';
                 const message = document.createElement('p'); message.className = 'jb-message';
-                message.textContent = 'MediaSphere konnte die Bibliothek nicht laden. Bitte Verbindung und Anmeldung prüfen.';
-                const retry = document.createElement('button'); retry.className = 'raised emby-button'; retry.textContent = 'Erneut versuchen';
+                message.textContent = tr('MediaSphere konnte die Bibliothek nicht laden. Bitte Verbindung und Anmeldung prüfen.','MediaSphere could not load the library. Check your connection and sign-in.');
+                const retry = document.createElement('button'); retry.className = 'raised emby-button'; retry.textContent = tr('Erneut versuchen','Try again');
                 retry.onclick = () => { close(); void sync(); };
                 currentRoot.append(message, retry);
             }

@@ -13,12 +13,12 @@ Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr e
 Öffne **MediaSphere** bei den Favoriten oder im Seitenmenü. Die Wand startet an einer zufälligen Stelle. Filme und einzelne Staffeln stehen nebeneinander, und du kannst dich in jede Richtung bewegen, ohne umzublättern.
 
 - **Thema:** Wähle Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Kategorien / Tags oder Posterfarbe. Jedes Thema ordnet dieselbe Sammlung anders an. Auch Titel mit fehlenden Angaben bleiben dabei.
-- **Ansicht:** Mit **Zoom** holst du die Poster näher heran. Über **Krümmung** stellst du die Wand von flach bis stark gewölbt ein. Krümmung: 0–200 %, Zoom: 65–160 %. Der Browser merkt sich beides.
+- **Ansicht:** Die Wand startet mit **Posterfarbe**. **Sphere** unten links schaltet zwischen flachen und gewölbten Postern um. Der Browser merkt sich die Einstellung.
 - **Family:** Blendet erkennbare Altersfreigaben ab 16 aus. Unbekannte oder fehlende Angaben bleiben sichtbar. Der Filter ersetzt keine Jugendschutzeinstellungen.
-- **Leiste:** Links steht die Anzahl, rechts die gewählte Kategorie und der Titel. Die Poster selbst wölben sich mit WebGL 2. Das gilt auch auf dem Handy. Fehlt WebGL 2 oder fällt es aus, zeigt die Wand geneigte Poster mit geraden Kanten. Das spart Rechenleistung.
-- **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle. Das Rastersymbol neben **Zoom** bringt die Tastatursteuerung zurück zur Wand.
+- **Ecken:** Oben links steht die Anzahl, oben rechts wählst du das Thema. Unten rechts siehst du Kategorie und Titel. Ohne WebGL 2 bleiben die Poster bei aktiver Wölbung schräg mit geraden Kanten.
+- **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle.
 
-Wenn du auch [HyperZap](https://github.com/Geisinius/HyperZap/blob/main/README.de.md) nutzt, fügt **+** auf einem Filmposter den Film direkt deiner Rotation hinzu.
+Wenn du auch [HyperZap](https://github.com/Geisinius/HyperZap/blob/main/README.de.md) nutzt und dort unter **Optionen** das Plus aktivierst, fügt **+** auf einem Filmposter den Film direkt deiner Rotation hinzu.
 
 ## Installation
 

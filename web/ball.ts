@@ -2,21 +2,16 @@ import { card, details, WindowData, type World, type ApiClient } from './jellyfi
 import { candidates, mod } from './layout';
 import { Planet } from './planet';
 import { vignette } from './edge';
-import { themes, type Entry, type Theme } from './model';
+import { tr, category, themes, type Entry, type Theme } from './model';
 import { Posters } from './posters';
 
-export interface BallState { theme: Theme; x: number; y: number; family: boolean; planet: number; zoom:number }
+export interface BallState { theme: Theme; x: number; y: number; family: boolean; planet: number }
 interface VisibleCell { entry: Entry; x: number; y: number; key: string }
 export function initialState(): BallState {
-    const keys = Object.keys(themes) as Theme[];
-    let zoom = 100;
-    try { zoom = Math.max(65, Math.min(160, Number(localStorage.getItem('mediasphere-zoom')) || 100)); } catch {}
     let planet=100;
-    try {
-        const saved=localStorage.getItem('mediasphere-curve');
-        if(saved!==null && Number.isFinite(Number(saved))) planet=Math.max(0,Math.min(200,Number(saved)));
-    } catch {}
-    return { theme: keys[Math.floor(Math.random() * keys.length)], x: 0, y: 0, family:false, planet, zoom };
+    try { if(localStorage.getItem('mediasphere-curve')==='0') planet=0; } catch {}
+    return { theme:'color', x:0, y:0, family:false, planet };
+
 }
 
 export class Ball {
@@ -51,23 +46,19 @@ export class Ball {
         public state: BallState, images: Map<string, string>, private reload: () => void, private leaving: () => void, changeFamily: () => void) {
         this.posters = new Posters(images, () => this.wake());
         root.innerHTML = `<div class="jb-toolbar">
-          <div class="jb-heading"><h2 class="sectionTitle"><i class="material-icons" aria-hidden="true">sports_basketball</i>MediaSphere</h2><span class="jb-status"></span></div>
-          <label class="jb-theme"><span>Thema</span>
-            <select class="emby-select emby-select-withcolor" aria-label="Thema"></select>
-            <i class="material-icons" aria-hidden="true">expand_more</i>
-          </label>
-          <button type="button" class="jb-family" role="switch" aria-checked="${state.family}"
-            title="Blendet bekannte Freigaben ab 16 aus. Unbekannte bleiben sichtbar.">Family<span></span></button>
-          <label class="jb-slider">Krümmung <span aria-hidden="true">100 %</span>
-            <input aria-label="Krümmung" type="range" min="0" max="200" step="5" value="100" class="jb-planet"></label>
-          <label class="jb-slider">Zoom <span aria-hidden="true"></span>
-            <input aria-label="Zoom" type="range" min="65" max="160" step="5" class="jb-zoom"></label>
-          <button type="button" class="paper-icon-button-light jb-enter" title="Zurück zu den Postern" aria-label="Zurück zu den Postern">
-            <i class="material-icons" aria-hidden="true">grid_view</i>
-          </button>
+          <div class="jb-heading"><h2 class="sectionTitle"><i class="material-icons" aria-hidden="true">sports_basketball</i><span>MediaSphere</span></h2><span class="jb-status"></span></div>
+          <div class="jb-theme selectContainer trackSelectionFieldContainer">
+            <select class="detailTrackSelect emby-select-withcolor emby-select" aria-label="${tr('Thema','Theme')}"></select>
+            <div class="selectArrowContainer"><span class="selectArrow material-icons keyboard_arrow_down" aria-hidden="true"></span></div>
+          </div>
+          <div class="jb-switches">
+            <button type="button" class="jb-sphere" role="switch" aria-checked="${!!state.planet}">Sphere<span></span></button>
+            <button type="button" class="jb-family" role="switch" aria-checked="${state.family}"
+              title="${tr('Blendet bekannte Freigaben ab 16 aus. Unbekannte bleiben sichtbar.','Hide known ratings for ages 16 and up. Unknown ratings stay visible.')}">Family<span></span></button>
+          </div>
           <span class="jb-selection" aria-live="polite"></span>
         </div>
-        <div class="jb-stage" tabindex="0" role="listbox" aria-label="MediaSphere: mit Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen"></div>`;
+        <div class="jb-stage" tabindex="0" role="listbox" aria-label="${tr('MediaSphere: Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen','MediaSphere: arrow keys to move, Enter for details, Escape for settings')}"></div>`;
         this.stage = root.querySelector('.jb-stage')!;
         vignette(this.stage);
         // Measure the client's portrait layout in its normal library context.
@@ -86,7 +77,7 @@ export class Ball {
         this.status = root.querySelector('.jb-status')!;
         this.selection = root.querySelector('.jb-selection')!;
         const select = root.querySelector('select')!;
-        for (const [value, label] of Object.entries(themes)) {
+        for (const [value, label] of Object.entries(themes())) {
             const option = document.createElement('option'); option.value = value; option.textContent = label;
             select.appendChild(option);
         }
@@ -96,25 +87,15 @@ export class Ball {
             this.vx = this.vy = 0; this.target = undefined;
             this.build(); this.wake(); this.stage.focus();
         });
-        this.listen(root.querySelector('.jb-enter')!, 'click', () => this.stage.focus());
         this.listen(root.querySelector('.jb-family')!, 'click', changeFamily);
         this.planet = new Planet(this.stage, images, () => this.wake());
-        for (const key of ['planet','zoom'] as const) {
-            const slider = root.querySelector<HTMLInputElement>(`.jb-${key}`)!;
-            slider.value = String(state[key]);
-            const update = () => {
-                state[key] = slider.valueAsNumber;
-                slider.previousElementSibling!.textContent = `${slider.value} %`;
-                slider.setAttribute('aria-valuetext', `${slider.value} %`);
-                slider.style.setProperty('--jb-fill',`${100*(state[key]-Number(slider.min))/(Number(slider.max)-Number(slider.min))}%`);
-            };
-            update();
-            this.listen(slider, 'input', () => {
-                update();
-                try { localStorage.setItem(key==='zoom'?'mediasphere-zoom':'mediasphere-curve',slider.value); } catch {}
-                this.measure(); this.wake();
-            });
-        }
+        const sphere=root.querySelector('.jb-sphere')!;
+        this.listen(sphere,'click',()=>{
+            state.planet=state.planet ? 0 : 100;
+            sphere.setAttribute('aria-checked',String(!!state.planet));
+            try { localStorage.setItem('mediasphere-curve',String(state.planet)); } catch {}
+            this.wake();
+        });
         this.build();
         // The TV client may autofocus a newly mounted card after the initial render.
         this.listen(this.stage, 'focusin', e => {
@@ -170,9 +151,9 @@ export class Ball {
         this.data?.destroy();
         this.selected = undefined;
         this.selection.textContent = '';
-        const status = `${this.world.Count.toLocaleString('de-DE')} Elemente`;
+        const status = this.world.Count.toLocaleString(tr('de-DE','en-US'));
         this.data = new WindowData(this.api, this.state.theme, this.world.Revision, this.state.family,
-            () => this.wake(), this.reload, failed => { this.status.textContent = failed ? 'Verbindung unterbrochen – neuer Versuch …' : status; });
+            () => this.wake(), this.reload, failed => { this.status.textContent = failed ? tr('Verbindung unterbrochen – neuer Versuch …','Connection lost – retrying …') : status; });
         for (const node of this.nodes.values()) node.slot.remove();
         for (const slot of this.placeholders.values()) slot.remove();
         this.placeholders.clear();
@@ -196,11 +177,10 @@ export class Ball {
         const sample = this.sample.getBoundingClientRect();
         const poster = this.sample.querySelector('.cardScalable')?.getBoundingClientRect();
         if (poster && poster.width > 0 && poster.height > 0 && sample.width > 60 && sample.width < this.width * .8) {
-            this.stepX = sample.width * this.state.zoom / 100;
-            // Text, margin and padding keep their theme sizes when zooming.
-            this.stepY = sample.height + (this.stepX - sample.width) * poster.height / poster.width;
+            this.stepX = sample.width;
+            this.stepY = sample.height;
         } else {
-            this.stepX = Math.round(Math.min(245, Math.max(138, this.width / 9)) * this.state.zoom / 100);
+            this.stepX = Math.round(Math.min(245, Math.max(138, this.width / 9)));
             this.stepY = Math.round((this.stepX - 12) * 1.5) + 52;
         }
     }
@@ -338,13 +318,13 @@ export class Ball {
             if (this.lastSelected !== closest.entry.item.Id) {
                 const item = closest.entry.item;
                 const title = [item.SeriesName, item.Name].filter(Boolean).join(' · ');
-                this.selection.textContent = this.selection.title = [closest.entry.category,title].filter(Boolean).join(' – ');
+                this.selection.textContent = this.selection.title = [category(this.state.theme,closest.entry.category),title].filter(Boolean).join(' – ');
                 this.lastSelected = item.Id;
             }
         } else {
             this.stage.removeAttribute('aria-activedescendant');
             this.lastSelected = '';
-            this.selection.title = this.selection.textContent = this.data.get(center) === null ? 'Nicht mehr verfügbar' : 'Lädt …';
+            this.selection.title = this.selection.textContent = this.data.get(center) === null ? tr('Nicht mehr verfügbar','No longer available') : tr('Lädt …','Loading …');
         }
     }
 
