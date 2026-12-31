@@ -44,6 +44,14 @@ export class Planet {
     private lost = () => { this.gl=null; this.wake(); };
     constructor(private stage:HTMLElement, private cache:Map<string,string>, private wake:()=>void) {
         this.canvas.setAttribute('aria-hidden','true');
+        // Decide before loading any covers. WebGL support alone says little
+        // about performance, and switching after the first frame is visible.
+        const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
+        const cores=navigator.hardwareConcurrency;
+        if ((cores>0 && cores<=4) || (memory && memory<=4)) {
+            this.gl=null;
+            return;
+        }
         try { this.gl=this.canvas.getContext('webgl2',{alpha:true,antialias:true,depth:false}); }
         catch { this.gl=null; }
         if (!this.gl) return;
