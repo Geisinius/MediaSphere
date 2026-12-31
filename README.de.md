@@ -4,7 +4,9 @@
 
 Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr ein? Wähle **Posterfarbe** und ziehe die Wand zu den blauen Motiven. Oder starte mit **Genre**, wenn du nach einem Film suchst, der zu deinem letzten Fund passt.
 
-![MediaSphere in der Standardansicht: Filme auf einer gewölbten Posterwand](docs/preview.jpg)
+| Jellyfin-Standardansicht | Mit Custom CSS |
+|:---:|:---:|
+| [![MediaSphere · Jellyfin-Standardansicht](docs/preview.jpg)](docs/preview.jpg) | [![MediaSphere · Mit Custom CSS](docs/preview-custom.png)](docs/preview-custom.png) |
 
 ## Die Bibliothek erkunden
 

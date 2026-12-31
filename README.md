@@ -4,7 +4,9 @@
 
 You remember a blue poster, but the title escapes you. Choose **Posterfarbe** (poster color) and drag the wall over to the blue covers. Or start with **Genre** to find something similar to a film you just discovered.
 
-![MediaSphere’s curved poster wall in the default web interface](docs/preview.jpg)
+| Default Jellyfin interface | With custom CSS |
+|:---:|:---:|
+| [![MediaSphere · Default Jellyfin interface](docs/preview.jpg)](docs/preview.jpg) | [![MediaSphere · With custom CSS](docs/preview-custom.png)](docs/preview-custom.png) |
 
 ## Explore your library
 
