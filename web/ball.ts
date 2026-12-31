@@ -48,13 +48,13 @@ export class Ball {
         public state: BallState, images: Map<string, string>, private reload: () => void, private leaving: () => void) {
         this.posters = new Posters(images);
         root.innerHTML = `<div class="jb-toolbar">
-          <h2><i class="material-icons" aria-hidden="true">sports_basketball</i> JellyBall</h2>
+          <h2><i class="material-icons" aria-hidden="true">sports_basketball</i> MediaSphere</h2>
           <label>Thema <select class="emby-select emby-select-withcolor" aria-label="Patch-Thema"></select></label>
           <label>Krümmung <input aria-label="Krümmung" type="range" min="0" max="1" step=".05" class="jb-curve"></label>
           <label>Zoom <input aria-label="Zoom" type="range" min=".65" max="1.6" step=".05" class="jb-zoom"></label>
           <button type="button" class="raised emby-button jb-enter">Zurück zu den Postern</button>
         </div>
-        <div class="jb-stage" tabindex="0" role="listbox" aria-label="JellyBall: mit Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen"></div>
+        <div class="jb-stage" tabindex="0" role="listbox" aria-label="MediaSphere: mit Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen"></div>
         <div class="jb-bottom"><span class="jb-status"></span><span class="jb-selection" aria-live="polite"></span></div>`;
         this.stage = root.querySelector('.jb-stage')!;
         // Measure the client's portrait layout in its normal library context.

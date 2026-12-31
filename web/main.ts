@@ -4,7 +4,7 @@ import { Ball, initialState, type BallState } from './ball';
 declare const __JELLYBALL_VERSION__: string;
 if (!window.JellyBall) {
     window.JellyBall = { version: __JELLYBALL_VERSION__, renderer: 'Jellyfin-CSS-Karten (Fallback)' };
-    try { attachOriginalCards(); } catch (error) { console.warn('JellyBall: optionaler Kartenadapter nicht verfügbar', error); }
+    try { attachOriginalCards(); } catch (error) { console.warn('MediaSphere: optionaler Kartenadapter nicht verfügbar', error); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
     else start();
 }
@@ -44,8 +44,8 @@ function start() {
         if (root || opening) return;
         opening = true;
         root = document.createElement('section'); root.id = 'jellyball'; root.className = 'libraryPage';
-        root.setAttribute('aria-label', 'JellyBall');
-        root.innerHTML = '<p class="jb-message" role="status">JellyBall wird vorbereitet …</p>';
+        root.setAttribute('aria-label', 'MediaSphere');
+        root.innerHTML = '<p class="jb-message" role="status">MediaSphere wird vorbereitet …</p>';
         document.body.appendChild(root); document.body.classList.add('jb-active');
         document.querySelectorAll<HTMLElement>('.mainAnimatedPages, .skinBody .homePage').forEach(element => {
             if (!element.hasAttribute('inert')) { element.setAttribute('inert', ''); element.dataset.jbInert = '1'; }
@@ -71,10 +71,10 @@ function start() {
             ball = new Ball(currentRoot, world, api, state, images, reload, () => { returning = true; });
         } catch (error) {
             if (!abort.signal.aborted) {
-                console.error('JellyBall: Laden fehlgeschlagen', error);
+                console.error('MediaSphere: Laden fehlgeschlagen', error);
                 currentRoot.textContent = '';
                 const message = document.createElement('p'); message.className = 'jb-message';
-                message.textContent = 'JellyBall konnte die Bibliothek nicht laden. Bitte Verbindung und Anmeldung prüfen.';
+                message.textContent = 'MediaSphere konnte die Bibliothek nicht laden. Bitte Verbindung und Anmeldung prüfen.';
                 const retry = document.createElement('button'); retry.className = 'raised emby-button'; retry.textContent = 'Erneut versuchen';
                 retry.onclick = () => { close(); void sync(); };
                 currentRoot.append(message, retry);
@@ -97,7 +97,7 @@ function start() {
                 button.type = 'button';
                 button.className = 'emby-button show-focus jb-tv';
                 button.dataset.jbMenu = 'tv';
-                button.innerHTML = '<span class="emby-button-foreground"><span class="material-icons" aria-hidden="true">sports_basketball</span>JellyBall</span>';
+                button.innerHTML = '<span class="emby-button-foreground"><span class="material-icons" aria-hidden="true">sports_basketball</span>MediaSphere</span>';
                 button.onclick = () => {
                     returning = false;
                     if (isRoute()) root?.querySelector<HTMLElement>('.jb-stage')?.focus();
@@ -114,7 +114,7 @@ function start() {
             link.className = favorite.className;
             link.dataset.jbMenu = '1';
             link.href = '#/home?jellyball=1';
-            link.innerHTML = '<span class="material-icons" aria-hidden="true">sports_basketball</span> JellyBall';
+            link.innerHTML = '<span class="material-icons" aria-hidden="true">sports_basketball</span> MediaSphere';
             link.addEventListener('click', () => {
                 returning = false;
                 if (isRoute()) { close(); void sync(); }
@@ -126,7 +126,7 @@ function start() {
             const link = document.createElement('a');
             link.className = 'navMenuOption lnkMediaFolder'; link.dataset.jbMenu = '1';
             link.href = '#/home?jellyball=1';
-            link.innerHTML = '<span class="material-icons navMenuOptionIcon" aria-hidden="true">sports_basketball</span><span class="navMenuOptionText">JellyBall</span>';
+            link.innerHTML = '<span class="material-icons navMenuOptionIcon" aria-hidden="true">sports_basketball</span><span class="navMenuOptionText">MediaSphere</span>';
             link.addEventListener('click', () => {
                 returning = false;
                 if (isRoute()) { close(); void sync(); }

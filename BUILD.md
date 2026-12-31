@@ -11,3 +11,5 @@ dotnet build src/JellyBall/JellyBall.csproj -c Release -p:RestoreLockedMode=true
 Output: `src/JellyBall/bin/Release/net10.0/JellyBall.dll`. The assembly and API identifiers are retained for compatibility. The JavaScript and CSS are embedded in the assembly.
 
 License: [GPL-3.0-only](LICENSE).
+
+Earlier packages named `JellyBall` use the same release tags: for example, `JellyBall` 0.5.3 corresponds to `v0.5.3`.
