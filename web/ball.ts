@@ -328,11 +328,18 @@ export class Ball {
         }
     }
 
+    private cardControl(target: EventTarget | null) {
+        if (!(target instanceof Element)) return false;
+        const control = target.closest('button, [role="button"], input, select, textarea, [data-action]:not([data-action="link"])');
+        return !!control?.closest('.jb-card');
+    }
     private down(event: PointerEvent) {
         if (event.button !== 0 || !event.isPrimary) return;
+        this.target = undefined; this.vx = this.vy = 0; this.suppressClick = false;
+        // Keep the original target for buttons, including icons inside them.
+        if (this.cardControl(event.target)) return;
         event.preventDefault(); this.stage.focus();
         this.stage.setPointerCapture(event.pointerId);
-        this.target = undefined; this.vx = this.vy = 0; this.suppressClick = false;
         this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now(), distance: 0 };
         this.stage.classList.add('jb-dragging');
     }
@@ -353,7 +360,8 @@ export class Ball {
         this.suppressClick = cancel || this.drag.distance > 7;
         if (cancel || performance.now() - this.drag.time > 100) this.vx = this.vy = 0;
         // Pointer capture retargets clicks to the stage; hit-test an intentional tap here.
-        const tap = !this.suppressClick ? document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.jb-card') : null;
+        const hit = !this.suppressClick ? document.elementFromPoint(event.clientX, event.clientY) : null;
+        const tap = this.cardControl(hit) ? null : hit?.closest<HTMLElement>('.jb-card');
         this.drag = undefined; this.stage.classList.remove('jb-dragging');
         if (this.stage.hasPointerCapture(event.pointerId)) this.stage.releasePointerCapture(event.pointerId);
         this.wake();
@@ -363,6 +371,7 @@ export class Ball {
         }
     }
     private click(event: MouseEvent) {
+        if (this.cardControl(event.target)) return;
         event.preventDefault(); event.stopImmediatePropagation();
         if (this.suppressClick) { this.suppressClick = false; return; }
         const element = (event.target as Element).closest<HTMLElement>('.jb-card');
