@@ -41,13 +41,14 @@ export class Ball {
     private sizeChanged = true;
     private reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     private lastSelected = '';
+    private tint: ReturnType<typeof vignette>;
 
     constructor(private root: HTMLElement, private world: World, private api: ApiClient,
         public state: BallState, images: Map<string, string>, private reload: () => void, private leaving: () => void, changeFamily: () => void) {
         this.posters = new Posters(images, () => this.wake());
         root.innerHTML = `<div class="jb-toolbar">
           <div class="jb-heading"><h2 class="sectionTitle"><i class="material-icons" aria-hidden="true">sports_basketball</i><span>MediaSphere</span></h2><span class="jb-status"></span></div>
-          <div class="jb-theme selectContainer trackSelectionFieldContainer">
+          <div class="jb-theme selectContainer selectContainer-inline trackSelectionFieldContainer">
             <select class="detailTrackSelect emby-select-withcolor emby-select" aria-label="${tr('Thema','Theme')}"></select>
             <div class="selectArrowContainer"><span class="selectArrow material-icons keyboard_arrow_down" aria-hidden="true"></span></div>
           </div>
@@ -61,7 +62,7 @@ export class Ball {
         <div class="jb-stage" tabindex="0" role="listbox" aria-label="${tr('MediaSphere: Pfeiltasten bewegen, Enter öffnet Details, Escape öffnet Einstellungen','MediaSphere: arrow keys to move, Enter for details, Escape for settings')}"></div>`;
         this.stage = root.querySelector('.jb-stage')!;
         root.classList.toggle('jb-curved', !!state.planet);
-        vignette(this.stage);
+        this.tint = vignette(this.stage);
         // Measure the client's portrait layout in its normal library context.
         // The probe has no poster URL, so measuring never downloads a hidden poster.
         const probe = document.createElement('div');
@@ -108,6 +109,10 @@ export class Ball {
         }, { capture: true });
         this.listen(root.querySelector('.jb-toolbar')!, 'keydown', e => {
             const event = e as KeyboardEvent;
+            if (CSS.supports('selector(select:open)') && select.matches(':open')) {
+                event.stopPropagation();
+                return; // Let the browser handle navigation and Escape inside the picker.
+            }
             if (event.key === 'Escape' || event.keyCode === 10009 || event.key === 'Backspace') {
                 event.preventDefault(); event.stopPropagation(); location.hash = '#/home';
             }
@@ -153,6 +158,7 @@ export class Ball {
         this.data?.destroy();
         this.selected = undefined;
         this.selection.textContent = '';
+        this.tint();
         const status = this.world.Count.toLocaleString(tr('de-DE','en-US'));
         this.data = new WindowData(this.api, this.state.theme, this.world.Revision, this.state.family,
             () => this.wake(), this.reload, failed => { this.status.textContent = failed ? tr('Verbindung unterbrochen – neuer Versuch …','Connection lost – retrying …') : status; });
@@ -321,11 +327,13 @@ export class Ball {
                 const item = closest.entry.item;
                 const title = [item.SeriesName, item.Name].filter(Boolean).join(' · ');
                 this.selection.textContent = this.selection.title = [category(this.state.theme,closest.entry.category),title].filter(Boolean).join(' – ');
+                this.tint(this.state.theme,closest.entry.category);
                 this.lastSelected = item.Id;
             }
         } else {
             this.stage.removeAttribute('aria-activedescendant');
             this.lastSelected = '';
+            this.tint();
             this.selection.title = this.selection.textContent = this.data.get(center) === null ? tr('Nicht mehr verfügbar','No longer available') : tr('Lädt …','Loading …');
         }
     }

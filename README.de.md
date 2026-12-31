@@ -4,7 +4,7 @@
 
 Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr ein? Wähle **Posterfarbe** und ziehe die Wand zu den blauen Motiven. Oder starte mit **Genre**, wenn du nach einem Film suchst, der zu deinem letzten Fund passt.
 
-| Jellyfin-Standardansicht (0.8.1) | Mit Custom CSS (0.8.1) |
+| Jellyfin-Standardansicht (0.8.2) | Mit Custom CSS (0.8.2) |
 |:---:|:---:|
 | [![MediaSphere · Jellyfin-Standardansicht](docs/preview-de.jpg)](docs/preview-de.jpg) | [![MediaSphere · Mit Custom CSS](docs/preview-de-custom.png)](docs/preview-de-custom.png) |
 
@@ -13,7 +13,7 @@ Du weißt noch, dass das Poster blau war, aber der Titel fällt dir nicht mehr e
 Öffne **MediaSphere** bei den Favoriten oder im Seitenmenü. Die Wand startet an einer zufälligen Stelle. Filme und einzelne Staffeln stehen nebeneinander, und du kannst dich in jede Richtung bewegen, ohne umzublättern.
 
 - **Thema:** Wähle Genre, Jahrzehnt, Altersfreigabe, Laufzeit, Kategorien / Tags oder Posterfarbe. Jedes Thema ordnet dieselbe Sammlung anders an. Auch Titel mit fehlenden Angaben bleiben dabei.
-- **Ansicht:** Die Wand startet mit **Posterfarbe**. **Sphere** unten links schaltet zwischen flachen und gewölbten Postern um. Bei ausgeschaltetem Sphere verschwindet auch die Vignette. Der Browser merkt sich die Einstellung.
+- **Ansicht:** Die Wand startet mit **Posterfarbe**. Nur hier nimmt die Vignette einen leichten Farbton der ausgewählten Gruppe an. In allen anderen Themen bleibt sie schwarz. **Sphere** unten links schaltet Wölbung und Vignette zusammen ein oder aus. Der Browser merkt sich die Einstellung.
 - **Family:** Blendet erkennbare Altersfreigaben ab 16 aus. Unbekannte oder fehlende Angaben bleiben sichtbar. Der Filter ersetzt keine Jugendschutzeinstellungen.
 - **Ecken:** Oben links steht die Anzahl, oben rechts wählst du das Thema. Unten rechts siehst du Kategorie und Titel. Ohne WebGL 2 bleiben die Poster bei aktiver Wölbung schräg mit geraden Kanten.
 - **Navigation:** Ziehe die Wand mit der Maus oder bewege die Auswahl mit den Pfeiltasten. Ein Klick oder **Enter** öffnet die Details. Mit **Zurück** landest du wieder an derselben Stelle.

@@ -1,3 +1,17 @@
+import type { Theme } from './model';
+
+// Category keys from Placement.cs, independent of the displayed language.
+const hues:Record<string,number[]> = {
+    Dunkel:[36,36,52], Hell:[255,252,232], Grau:[144,144,144], Rot:[255,48,48],
+    Orange:[255,133,0], Gelb:[255,223,0], Grün:[40,220,85], Türkis:[0,235,220],
+    Blau:[38,122,255], Violett:[159,66,255], Pink:[255,64,153]
+};
+
+export function edgeColor(theme?:Theme, category='') {
+    const hue=theme==='color' ? hues[category] : undefined;
+    return hue ? hue.map(channel=>Math.round(channel*.07)) : [0,0,0];
+}
+
 export function vignette(stage:HTMLElement) {
     const overlay=document.createElement('canvas');
     overlay.className='jb-fog';
@@ -16,4 +30,14 @@ export function vignette(stage:HTMLElement) {
         pixels.data[i*4+3]=255*t*t*(3-2*t);
     }
     ctx.putImageData(pixels,0,0);
+    // Replace RGB only, preserving the original feather and transparent centre.
+    ctx.globalCompositeOperation='source-in';
+    let previous='0,0,0';
+    return (theme?:Theme,category?:string)=>{
+        const rgb=edgeColor(theme,category).join(',');
+        if (previous===rgb) return;
+        previous=rgb;
+        ctx.fillStyle=`rgb(${rgb})`;
+        ctx.fillRect(0,0,width,height);
+    };
 }
